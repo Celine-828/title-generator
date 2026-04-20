@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>小红书爆款标题生成器 | AI Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ffe6e9 0%, #ffd6e0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 550px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transition: transform 0.2s;
+        }
+
+        .header {
+            background: #ff2442;
+            padding: 24px 28px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .header h1::before {
+            content: "✍️";
+            font-size: 28px;
+        }
+
+        .header h1::after {
+            content: "✨";
+            font-size: 28px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .content {
+            padding: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            border: 1.5px solid #f0f0f0;
+            border-radius: 20px;
+            background: #fefefe;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ff2442;
+            box-shadow: 0 0 0 3px rgba(255, 36, 66, 0.1);
+        }
+
+        .btn {
+            background: #ff2442;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 40px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 8px;
+            font-family: inherit;
+        }
+
+        .btn:hover {
+            background: #e01e3a;
+            transform: scale(0.98);
+        }
+
+        .results {
+            margin-top: 32px;
+            background: #fef8f9;
+            border-radius: 24px;
+            padding: 8px 0;
+        }
+
+        .result-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid #ffe0e5;
+            font-size: 15px;
+            line-height: 1.4;
+            color: #2d2d2d;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-num {
+            background: #ff2442;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .result-text {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 30px;
+            transition: 0.1s;
+            opacity: 0.6;
+        }
+
+        .copy-btn:hover {
+            opacity: 1;
+            background: #ffe0e5;
+        }
+
+        .footer-note {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-top: 20px;
+            border-top: 1px solid #f0f0f0;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>标题制造机</h1>
+        <p>AI ✕ 爆款公式 · 3秒生成小红书风格标题</p >
+    </div>
+    <div class="content">
+        <div class="input-group">
+            <label>📌 核心关键词（必填）</label>
+            <input type="text" id="keyword" placeholder="例如：产品经理面试 / 春日穿搭 / 租房好物" value="春日穿搭">
+        </div>
+
+        <div class="input-group">
+            <label>🎯 内容方向 / 人群</label>
+            <select id="style">
+                <option value="求职">💼 求职 · 干货</option>
+                <option value="穿搭" selected>👗 穿搭 · 变美</option>
+                <option value="好物">🛍️ 好物分享</option>
+                <option value="经验">🧠 经验复盘</option>
+                <option value="探店">☕ 探店 / 旅行</option>
+            </select>
+        </div>
+
+        <button class="btn" id="generateBtn">✨ 一键生成标题 ✨</button>
+
+        <div class="results" id="resultsContainer">
+            <div style="padding: 24px; text-align: center; color: #bbb; font-size: 14px;">
+                点击按钮 → AI 帮你写爆款标题
+            </div>
+        </div>
+        <div class="footer-note">
+            🤖 本 Demo 由 AI 辅助搭建 · 模拟小红书标题生成逻辑 <br>
+            基于“情绪词 + 数字 + 结果承诺 + emoji”爆款公式
+        </div>
+    </div>
+</div>
+
+<script>
+    // AI 生成逻辑：结合关键词 + 风格模板库
+    function generateTitles(keyword, styleType) {
+        if (!keyword.trim()) {
+            return ["⚠️ 请输入关键词再试试～", "✨ 比如：春日穿搭", "📕 产品经理面经"];
+        }
+
+        const templates = {
+            // 求职 · 干货 风格
+            job: [
+                { tpl: "🔥 拿下{keyword}，我只做了这3件事（附模板）", emoji: true },
+                { tpl: "别问了！{keyword}看这一篇就够了｜保姆级教程", emoji: true },
+                { tpl: "00后裸辞备战{keyword}｜月薪翻倍的心法", emoji: true },
+                { tpl: "偷偷卷赢同学！{keyword}必备8个宝藏工具", emoji: true },
+                { tpl: "HR听完愣住｜{keyword}满分回答思路", emoji: true },
+                { tpl: "我宣布：{keyword}用这个方法真的能上岸‼️", emoji: true }
+            ],
+            // 穿搭 · 变美
+            style: [
+                { tpl: "被要链接的{keyword}｜谁穿谁好看系列", emoji: true },
+                { tpl: "反向消费后｜{keyword}我只花200块拿捏", emoji: true },
+                { tpl: "普通人{keyword}｜从土气到氛围感我只改这3点", emoji: true },
+                { tpl: "一周{keyword}不重样｜打工人通勤直接抄作业", emoji: true },
+                { tpl: "苹果型身材的{keyword}救星‼️显瘦10斤", emoji: true },
+                { tpl: "{keyword}｜被同事追问链接的3套look", emoji: true }
+            ],
+            // 好物分享
+            goods: [
+                { tpl: "无限回购的{keyword}｜年度爱用物红榜", emoji: true },
+                { tpl: "拼夕夕{keyword}｜均价9.9却惊艳到我", emoji: true },
+                { tpl: "消费降级但快乐｜{keyword}平替天花板", emoji: true },
+                { tpl: "此生必买{keyword}｜后悔没早入的幸福感好物", emoji: true }
+            ],
+            // 经验复盘
+            exp: [
+                { tpl: "关于{keyword}，普通人的大实话（干货版）", emoji: true },
+                { tpl: "我的人生建议：{keyword}一定要趁早做", emoji: true },
+                { tpl: "复盘{keyword}｜从0到1我是怎么做到的", emoji: true },
+                { tpl: "勇敢的人先享受世界｜{keyword}真的不难", emoji: true }
+            ],
+            // 探店/旅行
+            travel: [
+                { tpl: "不是国外！是{keyword}｜原图直出的神", emoji: true },
+                { tpl: "{keyword}本地人推荐｜不踩雷吃喝地图", emoji: true },
+                { tpl: "周末去哪｜{keyword}一日游路线人均50", emoji: true },
+                { tpl: "{keyword}｜朋友圈被问爆的小众打卡地", emoji: true }
+            ]
+        };
+
+        let selectedTemplates = [];
+        switch (styleType) {
+            case "求职": selectedTemplates = templates.job; break;
+            case "穿搭": selectedTemplates = templates.style; break;
+            case "好物": selectedTemplates = templates.goods; break;
+            case "经验": selectedTemplates = templates.exp; break;
+            case "探店": selectedTemplates = templates.travel; break;
+            default: selectedTemplates = templates.job;
+        }
+
+        // 随机取不同的4个模板，避免每次都一样
+        const shuffled = [...selectedTemplates];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const chosen = shuffled.slice(0, 4);
+
+        const results = chosen.map(item => {
+            let title = item.tpl.replace("{keyword}", keyword);
+            // 保证标题包含emoji或强化亮点
+            if (!title.includes("✨") && !title.includes("🔥") && !title.includes("‼️") && !title.includes("❤️")) {
+                title = "✨ " + title;
+            }
+            return title;
+        });
+
+        // 添加一个额外的惊喜标题
+        const extraTitle = `💡 ${keyword}｜学会这一招，回头率爆表`;
+        results.push(extraTitle);
+        
+        return results.slice(0, 5);
+    }
+
+    const generateBtn = document.getElementById('generateBtn');
+    const keywordInput = document.getElementById('keyword');
+    const styleSelect = document.getElementById('style');
+    const resultsContainer = document.getElementById('resultsContainer');
+
+    function renderTitles() {
+        let keyword = keywordInput.value.trim();
+        if (keyword === "") {
+            keyword = "春日穿搭";
+            keywordInput.value = keyword;
+        }
+        const style = styleSelect.value;
+        const titles = generateTitles(keyword, style);
+        
+        resultsContainer.innerHTML = '';
+        titles.forEach((title, idx) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'result-item';
+            
+            const numSpan = document.createElement('span');
+            numSpan.className = 'result-num';
+            numSpan.innerText = idx + 1;
+            
+            const textSpan = document.createElement('span');
+            textSpan.className = 'result-text';
+            textSpan.innerText = title;
+            
+            const copyBtn = document.createElement('button');
+            copyBtn.className = 'copy-btn';
+            copyBtn.innerText = '📋';
+            copyBtn.title = '复制标题';
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(title).then(() => {
+                    copyBtn.innerText = '✅';
+                    setTimeout(() => { copyBtn.innerText = '📋'; }, 1500);
+                }).catch(() => {
+                    alert('手动复制吧：' + title);
+                });
+            };
+            
+            itemDiv.appendChild(numSpan);
+            itemDiv.appendChild(textSpan);
+            itemDiv.appendChild(copyBtn);
+            resultsContainer.appendChild(itemDiv);
+        });
+    }
+
+    generateBtn.addEventListener('click', renderTitles);
+    // 页面加载时自动生成一次
+    renderTitles();
+</script>
+</body>
+</html>
